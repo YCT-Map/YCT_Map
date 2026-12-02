@@ -1008,6 +1008,10 @@ input {
 .team-menu-panel button, .team-menu-panel a { border: 0; background: none; padding: .7rem; text-align: left; color: #174f34; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
 .data-status-disclosure { display: grid; gap: .25rem; max-width: 15rem; margin: .25rem 0 0; padding: .7rem; color: #52645b; font-size: .72rem; line-height: 1.4; border-top: 1px solid var(--line); }
 .data-status-disclosure strong { color: var(--green-900); font-size: .74rem; }
+.yct-alert-disclosure { display: grid; gap: .25rem; max-width: 15rem; margin: .25rem 0 0; padding: .7rem .7rem .45rem; color: #52645b; font-size: .72rem; line-height: 1.4; border-top: 1px solid var(--line); }
+.yct-alert-disclosure strong { color: var(--green-900); font-size: .74rem; }
+.team-menu-panel a.yct-alert-link { display: inline-flex; align-items: center; gap: .38rem; padding: .35rem 0; font-size: .78rem; font-weight: 700; color: #174f34; }
+.team-menu-panel a.yct-alert-link:hover { text-decoration: underline; }
 
 /* Consolidated Phase 4 mobile public-map HUD. Desktop rules remain unchanged. */
 @media (max-width: 41.99rem) {
