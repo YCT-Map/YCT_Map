@@ -973,5 +973,6 @@ export async function createMap({ container, config, features, onSelect, onReady
     setVisibleFeatures, showRoute, showUserRoute, updateUserRouteProgress, clearUserRoute,
     clearRouteApproach, setUserRouteStale,
     showUserLocation, updateUserHeading, recenterUserLocation, clearUserLocation,
-    pickContributionPoint, clearContributionPoint, getBearing: () => Number(map.getBearing?.() || 0), map };
+    pickContributionPoint, clearContributionPoint, getBearing: () => Number(map.getBearing?.() || 0), map,
+    Marker: maplibregl.Marker };
 }

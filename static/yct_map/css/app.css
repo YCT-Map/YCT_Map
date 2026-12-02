@@ -1013,6 +1013,145 @@ input {
 .team-menu-panel a.yct-alert-link { display: inline-flex; align-items: center; gap: .38rem; padding: .35rem 0; font-size: .78rem; font-weight: 700; color: #174f34; }
 .team-menu-panel a.yct-alert-link:hover { text-decoration: underline; }
 
+.incident-feed-status {
+  position: absolute;
+  z-index: 3;
+  left: var(--safe-left);
+  bottom: calc(var(--safe-bottom) + 2.55rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.42rem 0.68rem;
+  color: #7c2d12;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(255, 255, 252, 0.94);
+  border: 1px solid rgba(194, 65, 12, 0.22);
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 12px rgba(13, 44, 32, 0.1);
+}
+.incident-feed-status[hidden] { display: none; }
+.incident-feed-status[data-state="loading"] { color: #52645b; border-color: var(--line); }
+
+.incident-panel {
+  position: absolute;
+  z-index: 6;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-height: 70dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 1rem var(--safe-right) calc(var(--safe-bottom) + 0.4rem) var(--safe-left);
+  background: rgba(255, 255, 252, 0.98);
+  border-top: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 1.5rem 1.5rem 0 0;
+  box-shadow: 0 -18px 45px rgba(13, 44, 32, 0.16);
+  backdrop-filter: blur(20px) saturate(120%);
+}
+.incident-panel[hidden] { display: none; }
+.incident-meta { justify-content: space-between; align-items: center; padding-right: 2.75rem; }
+.incident-category-row { display: inline-flex; align-items: center; gap: 0.35rem; color: #9a3412; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
+.incident-status-badge { padding: 0.18rem 0.48rem; border-radius: 0.35rem; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 0.68rem; font-weight: 700; }
+.incident-status-badge.is-verified { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.incident-status-badge.is-unverified { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.incident-panel h2 { margin: 0.55rem 0 0; font-size: clamp(1.2rem, 5vw, 1.5rem); line-height: 1.15; letter-spacing: -0.03em; color: var(--green-950); }
+.incident-summary { margin: 0.55rem 0 0; color: #36453e; font-size: 0.88rem; line-height: 1.5; white-space: pre-line; }
+.incident-verification-note { margin: 0.45rem 0 0; color: #52645b; font-size: 0.76rem; line-height: 1.4; }
+.incident-updated { margin: 0.7rem 0 0; padding-top: 0.6rem; border-top: 1px solid var(--line); color: #52645b; font-size: 0.74rem; font-weight: 600; }
+
+.yct-incident-marker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 1;
+  --incident-accent: #b45309;
+  --incident-core: #c2410c;
+}
+.yct-incident-marker.is-verified {
+  --incident-accent: #b91c1c;
+  --incident-core: #b91c1c;
+}
+.yct-incident-marker:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+.yct-incident-core {
+  position: relative;
+  z-index: 2;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--incident-core);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+}
+.yct-incident-ripple-ring {
+  position: absolute;
+  inset: 0.35rem;
+  border-radius: 50%;
+  border: 2px solid var(--incident-accent);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.35);
+  animation: yct-incident-ripple 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+.yct-incident-ripple-ring.ring-2 { animation-delay: 0.8s; }
+.yct-incident-ripple-ring.ring-3 { animation-delay: 1.6s; }
+
+@keyframes yct-incident-ripple {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yct-incident-ripple-ring {
+    animation: none;
+  }
+  .yct-incident-ripple-ring.ring-1 {
+    opacity: 0.45;
+    transform: scale(1.1);
+  }
+  .yct-incident-ripple-ring.ring-2 {
+    opacity: 0.22;
+    transform: scale(1.65);
+  }
+  .yct-incident-ripple-ring.ring-3 {
+    display: none;
+  }
+}
+
+@media (min-width: 42rem) {
+  .incident-panel {
+    top: auto;
+    right: var(--safe-right);
+    bottom: var(--safe-bottom);
+    left: auto;
+    width: min(25rem, calc(100vw - 2rem));
+    padding: 1.35rem;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+}
+
 /* Consolidated Phase 4 mobile public-map HUD. Desktop rules remain unchanged. */
 @media (max-width: 41.99rem) {
   .app-header {

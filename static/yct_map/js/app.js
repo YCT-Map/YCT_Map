@@ -1,7 +1,8 @@
 import { fetchLocations } from "./api.js?v=live-routing-stability-1";
 import { createContributions } from "./contributions.js?v=live-routing-stability-1";
 import { createDestinationPanel } from "./destination-panel.js?v=live-routing-stability-1";
-import { createMap } from "./map.js?v=live-routing-stability-1";
+import { createMap, NAVIGATION_FOREGROUND_LAYER_ORDER, raiseNavigationLayers } from "./map.js?v=live-routing-stability-1";
+import { createIncidentController, createIncidentPanel } from "./incidents.js?v=live-routing-stability-1";
 import { createSearch } from "./search.js?v=live-routing-stability-1";
 import { createRouteInspector } from "./route-inspector.js?v=live-routing-stability-1";
 import { createUserLocation } from "./user-location.js?v=live-routing-stability-1";
@@ -27,12 +28,41 @@ const config = {
   routeUrl: shell.dataset.routeUrl,
   liveRouteUrl: shell.dataset.liveRouteUrl,
   contributionUrl: shell.dataset.contributionUrl,
+  incidentsUrl: shell.dataset.incidentsUrl,
+  incidentsStreamUrl: shell.dataset.incidentsStreamUrl,
   headingDiagnosticsAvailable: shell.dataset.headingDiagnostics === "true",
   centre: [Number(shell.dataset.centreLongitude), Number(shell.dataset.centreLatitude)],
 };
 
 let mapController = null;
 let userLocationController = null;
+const incidentStatusEl = document.querySelector("#incident-feed-status");
+const incidentStatusTextEl = document.querySelector("#incident-feed-status-text");
+const incidentPanel = createIncidentPanel(document.querySelector("#incident-panel"));
+
+function setIncidentFeedStatus(state, message) {
+  if (!incidentStatusEl || !incidentStatusTextEl) return;
+  if (state === "ready" || !message) {
+    incidentStatusEl.hidden = true;
+    incidentStatusTextEl.textContent = "";
+    delete incidentStatusEl.dataset.state;
+    return;
+  }
+  incidentStatusEl.dataset.state = state;
+  incidentStatusTextEl.textContent = message;
+  incidentStatusEl.hidden = false;
+}
+
+const incidentController = createIncidentController({
+  endpoint: config.incidentsUrl || undefined,
+  streamEndpoint: config.incidentsStreamUrl || undefined,
+  onStatusChange: ({ state, message }) => setIncidentFeedStatus(state, message),
+  onSelectIncident: (feature) => {
+    destinationPanel?.close({ restoreFocus: false });
+    incidentPanel.show(feature);
+  },
+});
+
 createDisclosureMenu({ element: document.querySelector(".team-menu") });
 
 function setInterfaceState(state) {
@@ -45,6 +75,7 @@ function setStatus(message, state = "ready") {
 }
 
 function selectDestination(feature) {
+  incidentPanel.close({ restoreFocus: false });
   navigationController.reset({ notify: false });
   destinationPanel.show(feature);
   setInterfaceState("destination-selected");
@@ -105,6 +136,7 @@ async function start() {
       features,
       endpoint: config.contributionUrl,
       onOpen: () => {
+        incidentPanel.close({ restoreFocus: false });
         navigationController.suspend();
         destinationPanel.close();
         setInterfaceState("contributing");
@@ -151,12 +183,26 @@ async function start() {
         config,
         features,
         onSelect: selectDestination,
-        onReady: () => setStatus(`${features.length} campus destinations · YabaTech area`, "ready"),
+        onReady: () => {
+          setStatus(`${features.length} campus destinations · YabaTech area`, "ready");
+          incidentController.attachMap(mapController?.map, {
+            MarkerClass: mapController?.Marker,
+            beforeLayerId: NAVIGATION_FOREGROUND_LAYER_ORDER[0],
+            raiseForegroundLayers: () => raiseNavigationLayers(mapController?.map),
+          });
+        },
         onError: () => {
           mapError.hidden = false;
           setStatus("Campus destinations ready · map unavailable", "warning");
         },
       });
+      if (mapController?.map?.loaded?.()) {
+        incidentController.attachMap(mapController.map, {
+          MarkerClass: mapController.Marker,
+          beforeLayerId: NAVIGATION_FOREGROUND_LAYER_ORDER[0],
+          raiseForegroundLayers: () => raiseNavigationLayers(mapController.map),
+        });
+      }
       const existingPosition = userLocationController.getAcceptedPosition();
       if (existingPosition) mapController.showUserLocation(existingPosition, { focus: true });
       contributionController.setMapAvailable(true);
@@ -180,4 +226,5 @@ async function start() {
   }
 }
 
+incidentController.start();
 start();
